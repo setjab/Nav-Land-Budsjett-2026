@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nav Land Budsjett 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 5px;
+            text-align: center;
+            font-size: 36px;
+        }
+
+        .developer {
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .upload-section {
+            text-align: center;
+            padding: 60px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .upload-section h2 {
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .upload-section p {
+            margin-bottom: 30px;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .upload-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        #dashboard {
+            display: none;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .card h3 {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card .value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .card .subtext {
+            font-size: 12px;
+            opacity: 0.85;
+            margin: 3px 0;
+        }
+
+        .section {
+            margin: 30px 0;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .number {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+        }
+
+        .chart-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: 400px;
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Nav Land Budsjett 2026</h1>
+        <p class="developer">Utviklet av Settar Al-Jabri</p>
+
+        <div class="upload-section" id="uploadSection">
+            <h2>Last opp månedrapport</h2>
+            <p>Støtter Excel (.xlsx) og JSON filer fra Visma månedrapportering</p>
+            <label for="fileInput" class="upload-btn">📁 Velg fil</label>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.json" onchange="handleFileUpload(event)">
+            <div id="statusMsg"></div>
+        </div>
+
+        <div id="dashboard">
+            <div class="summary-cards" id="summaryCards"></div>
+
+            <div class="section">
+                <h2>Detaljert oversikt</h2>
+                <div id="detailTables"></div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="mainChart"></canvas>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn" onclick="window.print()">🖨️ Skriv ut</button>
+                <button class="btn" onclick="resetApp()" style="background: #dc3545;">🔄 Last opp ny fil</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let budgetData = {};
+        let chartInstance = null;
+
+        function formatNumber(num) {
+            if (num === null || num === undefined || isNaN(num)) return '0';
+            return new Intl.NumberFormat('no-NO', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(num);
+        }
+
+        function showMessage(message, type = 'error') {
+            const msgDiv = document.getElementById('statusMsg');
+            const className = type === 'success' ? 'success-message' : 'error-message';
+            msgDiv.innerHTML = '<div class="' + className + '">' + message + '</div>';
+            if (type === 'success') {
+                setTimeout(() => msgDiv.innerHTML = '', 3000);
+            }
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const fileName = file.name.toLowerCase();
+            showMessage('Leser fil: ' + file.name, 'success');
+
+            if (fileName.endsWith('.json')) {
+                readJSON(file);
+            } else if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+                readExcel(file);
+            } else {
+                showMessage('Ugyldig filtype! Bruk .xlsx eller .json');
+            }
+        }
+
+        function readJSON(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const jsonData = JSON.parse(e.target.result);
+                    const dataArray = Array.isArray(jsonData) ? jsonData : Object.values(jsonData);
+                    processData(dataArray);
+                    showDashboard();
+                } catch (error) {
+                    showMessage('Feil ved lesing av JSON: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function readExcel(file) {
+            if (typeof XLSX === 'undefined') {
+                showMessage('Excel-bibliotek ikke lastet. Prøv JSON-fil i stedet.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+
+                    // Les første sheet
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+                    if (jsonData.length === 0) {
+                        showMessage('Excel-filen er tom!');
+                        return;
+                    }
+
+                    showMessage('Lastet ' + jsonData.length + ' rader!', 'success');
+                    processData(jsonData);
+                    showDashboard();
+                } catch (error) {
+                    showMessage('Feil ved lesing av Excel: ' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processData(data) {
+            budgetData = {};
+
+            data.forEach(row => {
+                const ansvar = String(row.Ansvar || '').trim();
+                if (!ansvar || ansvar === 'NaN') return;
+
+                // Ignorer sum-rader
+                if (ansvar.toLowerCase().includes('sum')) return;
+
+                // Hent numeriske verdier
+                const regnskap = parseFloat(row['Regnskap i år']) || 0;
+                const diff = parseFloat(row['Diff:']) || 0;
+
+                if (!budgetData[ansvar]) {
+                    budgetData[ansvar] = {
+                        rows: [],
+                        regnskap: 0,
+                        diff: 0,
+                        navn: row['Unnamed: 1'] || 'Ukjent'
+                    };
+                }
+
+                budgetData[ansvar].rows.push({
+                    tjeneste: row.Tjeneste || '',
+                    tjenesteBeskrivelse: row['Unnamed: 3'] || '',
+                    kontoart: row.Kontoart || '',
+                    beskrivelse: row['Unnamed: 5'] || '',
+                    regnskap: regnskap,
+                    diff: diff,
+                    kommentar: row['Kommentar:'] || ''
+                });
+
+                budgetData[ansvar].regnskap += regnskap;
+                if (!isNaN(diff)) budgetData[ansvar].diff += diff;
+            });
+        }
+
+        function showDashboard() {
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            renderSummaryCards();
+            renderDetailTables();
+            renderChart();
+        }
+
+        function renderSummaryCards() {
+            const container = document.getElementById('summaryCards');
+            container.innerHTML = '';
+
+            Object.keys(budgetData).sort().forEach(ansvar => {
+                const data = budgetData[ansvar];
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <h3>ANSVAR ${ansvar}</h3>
+                    <div class="value">${formatNumber(data.regnskap)} kr</div>
+                    <div class="subtext">${data.navn}</div>
+                    <div class="subtext">Diff: ${formatNumber(data.diff)} kr</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderDetailTables() {
+            const container = document.getElementById('detailTables');
+            container.innerHTML = '';
+
+            Object.keys(budgetData).sort().forEach(ansvar => {
+                const data = budgetData[ansvar];
+
+                let tableHTML = `
+                    <h3 style="color: #667eea; margin: 25px 0 15px 0;">Ansvar ${ansvar} - ${data.navn}</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tjeneste</th>
+                                <th>Kontoart</th>
+                                <th>Beskrivelse</th>
+                                <th style="text-align: right;">Regnskap</th>
+                                <th style="text-align: right;">Diff</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                data.rows.forEach(row => {
+                    tableHTML += `
+                        <tr>
+                            <td>${row.tjeneste || ''}</td>
+                            <td>${row.kontoart || ''}</td>
+                            <td>${row.beskrivelse || row.tjenesteBeskrivelse || ''}</td>
+                            <td class="number">${formatNumber(row.regnskap)}</td>
+                            <td class="number">${formatNumber(row.diff)}</td>
+                        </tr>
+                    `;
+                });
+
+                tableHTML += `
+                        <tr style="font-weight: bold; background: #f0f0f0;">
+                            <td colspan="3">SUM</td>
+                            <td class="number">${formatNumber(data.regnskap)}</td>
+                            <td class="number">${formatNumber(data.diff)}</td>
+                        </tr>
+                    </tbody></table>
+                `;
+
+                const section = document.createElement('div');
+                section.innerHTML = tableHTML;
+                container.appendChild(section);
+            });
+        }
+
+        function renderChart() {
+            const canvas = document.getElementById('mainChart');
+            const ctx = canvas.getContext('2d');
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const labels = Object.keys(budgetData).sort();
+            const regnskapData = labels.map(a => budgetData[a].regnskap);
+            const diffData = labels.map(a => budgetData[a].diff);
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.map(a => 'Ansvar ' + a),
+                    datasets: [{
+                        label: 'Regnskap',
+                        data: regnskapData,
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)'
+                    }, {
+                        label: 'Diff/Prognose',
+                        data: diffData,
+                        backgroundColor: 'rgba(245, 87, 108, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Regnskap og Prognose per Ansvar',
+                            font: { size: 18 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return (value/1000000).toFixed(1) + ' mill kr';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function resetApp() {
+            if (chartInstance) {
+                chartInstance.destroy();
+                chartInstance = null;
+            }
+            document.getElementById('uploadSection').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('statusMsg').innerHTML = '';
+            budgetData = {};
+        }
+    </script>
+</body>
+</html>
